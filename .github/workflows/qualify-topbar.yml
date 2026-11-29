@@ -1,0 +1,33 @@
+name: Qualify topbar candidate
+on:
+  push:
+    branches: [qualif/topbar-explorer-launch]
+    paths: [.github/workflows/qualify-topbar.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  topbar:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test topbar
+        run: cargo test --locked -p topbar
+      - name: Build topbar
+        run: cargo build --locked --release -p topbar
+      - name: Record candidate provenance
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path candidate | Out-Null
+          Copy-Item target/release/topbar.exe candidate/
+          git rev-parse HEAD | Set-Content candidate/commit.txt
+          (Get-FileHash candidate/topbar.exe -Algorithm SHA256).Hash | Set-Content candidate/sha256.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: topbar-candidate
+          path: candidate/
+          retention-days: 7
+          if-no-files-found: error
