@@ -289,7 +289,7 @@ fn type_text(name: &str, dir: bool) -> String {
 /// Explorer shows file sizes in KB; the bigger ones read better in MB / GB.
 fn size_text(b: u64) -> String {
     const MB: u64 = 1 << 20;
-    if b < MB { format!("{} KB", b.div_ceil(1024)) } else if b < 1 << 30 { format!("{:.1} MB", b as f64 / MB as f64) } else { format!("{:.2} GB", b as f64 / (1u64 << 30) as f64) }
+    if b < MB { tf!("{} KB", "{} KB", fr: "{} Ko", b.div_ceil(1024)) } else if b < 1 << 30 { tf!("{:.1} MB", "{:.1} MB", fr: "{:.1} Mo", b as f64 / MB as f64) } else { tf!("{:.2} GB", "{:.2} GB", fr: "{:.2} Go", b as f64 / (1u64 << 30) as f64) }
 }
 
 fn date_text(ft: u64) -> String {
