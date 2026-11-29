@@ -295,6 +295,13 @@ pub unsafe fn list_draw(lp: LPARAM) -> LRESULT {
             // columns from the header widths (left of the row = minus the horizontal scroll)
             let cw: Vec<i32> = (0..4).map(|k| SendMessageW(list, LVM_GETCOLUMNWIDTH, k, 0) as i32).collect();
             let x: Vec<i32> = (0..4).map(|k| r.left + cw[..k].iter().sum::<i32>()).collect();
+            // Custom row painting replaces the native column dividers. Restore them at the
+            // same column edges as the header, without drawing through date group headings.
+            for &edge in &x[1..] {
+                if edge > cr.left && edge <= cr.right {
+                    fill(dc, rc(edge - 1, r.top.max(cr.top), edge, r.bottom.min(cr.bottom)), pal().line, 0);
+                }
+            }
             let himl = SendMessageW(list, LVM_GETIMAGELIST, LVSIL_SMALL as usize, 0);
             let (mut iw, mut ih) = (0, 0);
             ImageList_GetIconSize(himl as _, &mut iw, &mut ih);
