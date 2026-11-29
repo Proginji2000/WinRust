@@ -2555,6 +2555,29 @@ unsafe fn activate_app(aumid: &str) -> bool {
         .is_ok()
 }
 
+/// Only the ordinary File Explorer pin (no explicit arguments) is redirected.
+fn default_explorer_pin(target: &str, args: &str, explorer: &str) -> bool {
+    target.eq_ignore_ascii_case(explorer) && args.trim().is_empty()
+}
+
+/// The installed replacement is active for this user only when its folder verb points to it.
+unsafe fn replacement_file_manager() -> Option<PathBuf> {
+    use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_SZ, RegGetValueW};
+    let rx = PathBuf::from(std::env::var_os("ProgramFiles")?).join(r"rust-explorer\rust-explorer.exe");
+    if !rx.is_file() {
+        return None;
+    }
+    let key = wide(r"Software\Classes\Folder\shell\open\command");
+    let mut buf = [0u16; 1024];
+    let mut bytes = std::mem::size_of_val(&buf) as u32;
+    if RegGetValueW(HKEY_CURRENT_USER, key.as_ptr(), null(), RRF_RT_REG_SZ, null_mut(), buf.as_mut_ptr().cast(), &mut bytes) != 0 {
+        return None;
+    }
+    let command = wstr_of(&buf);
+    let expected = format!("\"{}\" \"%1\"", rx.display());
+    command.trim().eq_ignore_ascii_case(&expected).then_some(rx)
+}
+
 /// Opens a file, shortcut, URI or program with the desktop user's normal token: the bar itself may run elevated (see the
 /// launcher), and everything started from it must not inherit that.
 unsafe fn open(path: &[u16]) {
@@ -2565,6 +2588,20 @@ unsafe fn open(path: &[u16]) {
     AllowSetForegroundWindow(u32::MAX); // ASFW_ANY
     if p.to_lowercase().ends_with(".lnk") {
         bump(&p);
+        // The inherited Windows pin may contain a shell IDList instead of a file target.
+        // load_pins already resolves that pin to explorer.exe for window grouping.
+        // Use that same identity for opening it; do not hand the old shortcut to Explorer.
+        let is_default_pin = PINS.with_borrow(|pins| pins.iter().any(|pin|
+            wstr_of(&pin.lnk).eq_ignore_ascii_case(&p)
+                && default_explorer_pin(&pin.target, &pin.args, &file_explorer_exe())
+        ));
+        if is_default_pin {
+            if let Some(rx) = replacement_file_manager() {
+                if winrust_common::launch::program(&rx.to_string_lossy()) {
+                    return;
+                }
+            }
+        }
     }
     if p.to_lowercase().starts_with("ms-settings:") {
         return winrust_common::settings::open(&p); // needs Explorer as shell: it is started for the time Settings is open
@@ -3738,6 +3775,17 @@ mod tests {
         assert!(at(-1, true) == Link::Cable);
         assert!(at(-1, false) == Link::Offline); // nothing at all: the crossed-out wifi icon
         assert_eq!((arcs_lit(0), arcs_lit(40), arcs_lit(100)), (1, 2, 3));
+    }
+
+    #[test]
+    fn default_file_explorer_pin_can_use_the_replacement() {
+        use super::default_explorer_pin;
+        let ex = r"c:\windows\explorer.exe";
+        assert!(default_explorer_pin(r"C:\Windows\explorer.exe", "", ex));
+        assert!(default_explorer_pin(ex, " ", ex));
+        assert!(!default_explorer_pin(ex, r"C:\Temp", ex));
+        assert!(!default_explorer_pin(ex, "/select,C:\\Temp\\a.txt", ex));
+        assert!(!default_explorer_pin(r"c:\tools\other.exe", "", ex));
     }
 
     #[test]
