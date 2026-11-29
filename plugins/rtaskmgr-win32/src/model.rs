@@ -199,7 +199,7 @@ fn tip_for(procs: &[&Proc], group: bool) -> String {
         s += &format!("\n{} — {t}{who}", suspect::sev_word(sev));
     }
     if total > 6 {
-        s += &tf!("\n… и ещё причин: {}", "\n… and {} more reasons", ja: "\n… ほか {} 件の理由", pt: "\n… e mais {} motivos", zh: "\n…以及另外 {} 个原因", total - 6);
+        s += &tf!("\n… и ещё причин: {}", "\n… and {} more reasons", fr: "\n… et {} autres motifs", ja: "\n… ほか {} 件の理由", pt: "\n… e mais {} motivos", zh: "\n…以及另外 {} 个原因", total - 6);
     }
     s
 }

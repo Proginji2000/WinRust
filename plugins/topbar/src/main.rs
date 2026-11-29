@@ -503,12 +503,12 @@ unsafe extern "system" fn tip_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
 /// Tooltip text of a bar element ("" = none).
 unsafe fn tip_text(h: i32) -> String {
     match h {
-        SEARCH => "Search".into(),
+        SEARCH => t!("Search", "Search", fr: "Rechercher").into(),
         TASKVIEW => t!("Представление задач", "Task View", fr: "Affichage des tâches", ja: "タスク ビュー", pt: "Visão de Tarefas").into(),
         POW_R => t!("Перезагрузка", "Restart", fr: "Redémarrer", ja: "再起動", pt: "Reiniciar", zh: "重启").into(),
         POW_S => t!("Завершение работы", "Shut down", fr: "Arrêter", ja: "シャットダウン", pt: "Desligar", zh: "关机").into(),
-        0 => "Start".into(),
-        TAPP => "Hidden icons".into(),
+        0 => t!("Start", "Start", fr: "Démarrer").into(),
+        TAPP => t!("Hidden icons", "Hidden icons", fr: "Icônes masquées").into(),
         GEAR => t!("Стиль", "Style", fr: "Style", ja: "スタイル", pt: "Estilo", zh: "样式").into(),
         SHOWDESK => t!("Показать рабочий стол", "Show desktop", fr: "Afficher le bureau", ja: "デスクトップを表示", pt: "Mostrar a área de trabalho", zh: "显示桌面").into(),
         CLOCK => {
@@ -552,8 +552,8 @@ unsafe fn tip_text(h: i32) -> String {
 fn vol_tip() -> String {
     match VOL.get() {
         (v, false) if v >= 0 => format!("Volume {v}%"),
-        (_, true) => "Muted".into(),
-        _ => "Volume".into(),
+        (_, true) => t!("Muted", "Muted", fr: "Son coupé").into(),
+        _ => t!("Volume", "Volume", fr: "Volume").into(),
     }
 }
 
@@ -2906,28 +2906,28 @@ unsafe fn open_launcher() -> bool {
 unsafe fn start_menu() {
     let bar = BAR.load(Relaxed) as HWND;
     // (label in ru/en/ja/pt/zh, target); "!" targets are actions of ours, the rest goes through `open`
-    let tools: [(&str, &str, &str, &str, &str, &str); 15] = [
-        ("Приложения и возможности", "Apps and Features", "アプリと機能", "Aplicativos e Recursos", "应用和功能", "ms-settings:appsfeatures"),
-        ("Электропитание", "Power Options", "電源オプション", "Opções de Energia", "电源选项", "powercfg.cpl"),
-        ("Просмотр событий", "Event Viewer", "イベント ビューアー", "Visualizador de Eventos", "事件查看器", "eventvwr.msc"),
-        ("Система", "System", "システム", "Sistema", "系统", "ms-settings:about"),
-        ("Диспетчер устройств", "Device Manager", "デバイス マネージャー", "Gerenciador de Dispositivos", "设备管理器", "devmgmt.msc"),
-        ("Сетевые подключения", "Network Connections", "ネットワーク接続", "Conexões de Rede", "网络连接", "ms-settings:network"),
-        ("Управление дисками", "Disk Management", "ディスクの管理", "Gerenciamento de Disco", "磁盘管理", "diskmgmt.msc"),
-        ("Управление компьютером", "Computer Management", "コンピューターの管理", "Gerenciamento do Computador", "计算机管理", "compmgmt.msc"),
-        ("Терминал", "Terminal", "ターミナル", "Terminal", "终端", "!term"),
-        ("Диспетчер задач", "Task Manager", "タスク マネージャー", "Gerenciador de Tarefas", "任务管理器", "taskmgr.exe"),
-        ("Параметры", "Settings", "設定", "Configurações", "设置", "ms-settings:"),
-        ("Проводник", "File Explorer", "エクスプローラー", "Explorador de Arquivos", "文件资源管理器", "shell:MyComputerFolder"),
-        ("Выполнить", "Run", "ファイル名を指定して実行", "Executar", "运行", "!run"),
-        ("Рабочий стол", "Desktop", "デスクトップ", "Área de Trabalho", "桌面", "!desktop"),
-        ("Представление задач", "Task View", "タスク ビュー", "Visão de Tarefas", "任务视图", "!taskview"),
+    let tools: [(&str, &str, &str, &str, &str, &str, &str); 15] = [
+        ("Приложения и возможности", "Apps and Features", "アプリと機能", "Aplicativos e Recursos", "应用和功能", "Applications et fonctionnalités", "ms-settings:appsfeatures"),
+        ("Электропитание", "Power Options", "電源オプション", "Opções de Energia", "电源选项", "Options d’alimentation", "powercfg.cpl"),
+        ("Просмотр событий", "Event Viewer", "イベント ビューアー", "Visualizador de Eventos", "事件查看器", "Observateur d’événements", "eventvwr.msc"),
+        ("Система", "System", "システム", "Sistema", "系统", "Système", "ms-settings:about"),
+        ("Диспетчер устройств", "Device Manager", "デバイス マネージャー", "Gerenciador de Dispositivos", "设备管理器", "Gestionnaire de périphériques", "devmgmt.msc"),
+        ("Сетевые подключения", "Network Connections", "ネットワーク接続", "Conexões de Rede", "网络连接", "Connexions réseau", "ms-settings:network"),
+        ("Управление дисками", "Disk Management", "ディスクの管理", "Gerenciamento de Disco", "磁盘管理", "Gestion des disques", "diskmgmt.msc"),
+        ("Управление компьютером", "Computer Management", "コンピューターの管理", "Gerenciamento do Computador", "计算机管理", "Gestion de l’ordinateur", "compmgmt.msc"),
+        ("Терминал", "Terminal", "ターミナル", "Terminal", "终端", "Terminal", "!term"),
+        ("Диспетчер задач", "Task Manager", "タスク マネージャー", "Gerenciador de Tarefas", "任务管理器", "Gestionnaire des tâches", "taskmgr.exe"),
+        ("Параметры", "Settings", "設定", "Configurações", "设置", "Paramètres", "ms-settings:"),
+        ("Проводник", "File Explorer", "エクスプローラー", "Explorador de Arquivos", "文件资源管理器", "Explorateur de fichiers", "shell:MyComputerFolder"),
+        ("Выполнить", "Run", "ファイル名を指定して実行", "Executar", "运行", "Exécuter", "!run"),
+        ("Рабочий стол", "Desktop", "デスクトップ", "Área de Trabalho", "桌面", "Bureau", "!desktop"),
+        ("Представление задач", "Task View", "タスク ビュー", "Visão de Tarefas", "任务视图", "Affichage des tâches", "!taskview"),
     ];
-    let power = [("Блокировка", "Lock", "ロック", "Bloquear", "锁定", "!lock"), ("Сон", "Sleep", "スリープ", "Suspender", "睡眠", "!sleep"), ("Перезагрузка", "Restart", "再起動", "Reiniciar", "重启", "!restart"), ("Завершение работы", "Shut down", "シャットダウン", "Desligar", "关机", "!shutdown")];
+    let power = [("Блокировка", "Lock", "ロック", "Bloquear", "锁定", "Verrouiller", "!lock"), ("Сон", "Sleep", "スリープ", "Suspender", "睡眠", "Mettre en veille", "!sleep"), ("Перезагрузка", "Restart", "再起動", "Reiniciar", "重启", "Redémarrer", "!restart"), ("Завершение работы", "Shut down", "シャットダウン", "Desligar", "关机", "Arrêter", "!shutdown")];
     let mut items = Vec::new();
     let mut targets = Vec::new();
-    for (i, (ru, en, ja, pt, zh, to)) in tools.iter().chain(power.iter()).enumerate() {
-        let it = fly::MItem::new(t!(*ru, *en, ja: *ja, pt: *pt, zh: *zh));
+    for (i, (ru, en, ja, pt, zh, fr, to)) in tools.iter().chain(power.iter()).enumerate() {
+        let it = fly::MItem::new(t!(*ru, *en, fr: *fr, ja: *ja, pt: *pt, zh: *zh));
         items.push(if i == tools.len() { it.sep() } else { it });
         targets.push(*to);
     }
