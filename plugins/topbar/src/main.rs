@@ -527,7 +527,7 @@ unsafe fn tip_text(h: i32) -> String {
         },
         VOL_I => vol_tip(),
         BAT_I => match BAT.get() {
-            (p, ac) if p >= 0 => format!("Battery {p}%{}", if ac { " · plugged in" } else { "" }),
+            (p, ac) if p >= 0 => tf!("Battery {p}%{}", "Battery {p}%{}", fr: "Batterie {p} %{}", if ac { t!(" · plugged in", " · plugged in", fr: " · secteur") } else { "" }),
             _ => String::new(),
         },
         t if t > TAPP && t < TAPP + 100 => bar_idx().get((t - TAPP - 1) as usize).and_then(|&i| TAPPS.with_borrow(|t| t.get(i).map(|i| i.tip.clone()))).unwrap_or_default(),
@@ -551,7 +551,7 @@ unsafe fn tip_text(h: i32) -> String {
 
 fn vol_tip() -> String {
     match VOL.get() {
-        (v, false) if v >= 0 => format!("Volume {v}%"),
+        (v, false) if v >= 0 => tf!("Volume {v}%", "Volume {v}%", fr: "Volume {v} %"),
         (_, true) => t!("Muted", "Muted", fr: "Son coupé").into(),
         _ => t!("Volume", "Volume", fr: "Volume").into(),
     }
