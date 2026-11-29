@@ -1,0 +1,39 @@
+name: Qualify French localization
+on:
+  push:
+    branches: [qualif/i18n-fr]
+    paths: [.github/workflows/qualify-i18n-fr.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build full upstream installer
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-all.ps1
+      - name: Test workspace
+        run: cargo test --locked --workspace
+      - name: Test search launcher
+        working-directory: plugins/rust-search
+        run: cargo test --locked
+      - name: Verify lockfiles and record provenance
+        shell: pwsh
+        run: |
+          git diff --exit-code -- Cargo.lock plugins/rust-search/Cargo.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Lockfile changed' }
+          New-Item -ItemType Directory -Path candidate | Out-Null
+          Copy-Item target/release/plugin-launcher.exe candidate/WinRust-FR-candidate.exe
+          git rev-parse HEAD | Set-Content candidate/commit.txt
+          (Get-FileHash candidate/WinRust-FR-candidate.exe -Algorithm SHA256).Hash | Set-Content candidate/sha256.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: winrust-fr-candidate
+          path: candidate/
+          retention-days: 7
+          if-no-files-found: error
