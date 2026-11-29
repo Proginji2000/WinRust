@@ -36,6 +36,7 @@ const MISSING_AUTO_RESTART_BACKUP: Tr = Tr(
     "AutoRestartShell のバックアップがないため、現在の値を維持しました",
     "não há backup de AutoRestartShell; o valor atual foi mantido",
     "未备份 AutoRestartShell；已保留当前值",
+    "Aucune sauvegarde d’AutoRestartShell : la valeur a été conservée.",
 );
 pub(crate) const RX_SWITCH: &str = r"HKCU\Software\rs-shell";
 pub(crate) const RX_FOLDERS: [&str; 3] = [r"HKCU\Software\Classes\Directory\shell\open", r"HKCU\Software\Classes\Folder\shell\open", r"HKCU\Software\Classes\Drive\shell\open"];
