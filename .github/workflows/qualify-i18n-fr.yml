@@ -2,7 +2,6 @@ name: Qualify French localization
 on:
   push:
     branches: [qualif/i18n-fr]
-    paths: [.github/workflows/qualify-i18n-fr.yml]
   workflow_dispatch:
 permissions:
   contents: read
