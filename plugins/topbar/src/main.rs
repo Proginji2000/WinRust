@@ -2591,12 +2591,24 @@ unsafe fn open(path: &[u16]) {
         // The inherited Windows pin may contain a shell IDList instead of a file target.
         // load_pins already resolves that pin to explorer.exe for window grouping.
         // Use that same identity for opening it; do not hand the old shortcut to Explorer.
-        let is_default_pin = PINS.with_borrow(|pins| pins.iter().any(|pin|
+        let pin = PINS.with_borrow(|pins| pins.iter().find(|pin|
             wstr_of(&pin.lnk).eq_ignore_ascii_case(&p)
-                && default_explorer_pin(&pin.target, &pin.args, &file_explorer_exe())
-        ));
-        if is_default_pin {
-            if let Some(rx) = replacement_file_manager() {
+        ).map(|pin| (pin.target.clone(), pin.args.clone())));
+        if let Some((target, args)) = pin {
+            if default_explorer_pin(&target, &args, &file_explorer_exe()) {
+                if let Some(rx) = replacement_file_manager() {
+                    if winrust_common::launch::program(&rx.to_string_lossy()) {
+                        return;
+                    }
+                }
+            }
+            // The automatically created native pin should also start directly, without
+            // routing a Rust executable's shortcut through Explorer's COM server.
+            if let Some(rx) = std::env::var_os("ProgramFiles")
+                .map(|pf| PathBuf::from(pf).join(r"rust-explorer\rust-explorer.exe"))
+                .filter(|rx| rx.is_file() && args.trim().is_empty()
+                    && target.eq_ignore_ascii_case(&rx.to_string_lossy()))
+            {
                 if winrust_common::launch::program(&rx.to_string_lossy()) {
                     return;
                 }
